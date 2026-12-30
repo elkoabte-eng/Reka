@@ -1,9 +1,9 @@
 
+
 name: Build Hand Switcher
 
 on:
   workflow_dispatch:
-  push:
 
 jobs:
   build:
@@ -20,11 +20,19 @@ jobs:
         with:
           gradle-version: '8.12.1'
 
-      - name: Build JAR
-        run: gradle build
+      - name: Find and extract ZIP
+        run: |
+          mkdir source
+          unzip -q hand-switcher-fabric-1.21.4-source.zip -d source
+          find source -name build.gradle -o -name build.gradle.kts
+
+      - name: Build mod
+        run: |
+          cd source
+          gradle build
 
       - uses: actions/upload-artifact@v4
         with:
           name: HandSwitcher-JAR
-          path: build/libs/*.jar
+          path: source/**/build/libs/*.jar
           
